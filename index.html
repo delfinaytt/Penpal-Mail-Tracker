@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penpal Mail Tracker 💌</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka for cute rounded headings, Nunito for soft readable body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDF8F5',
+                        blush: '#F7D6E0',
+                        'blush-dark': '#E8A5B8',
+                        sage: '#D4E4D1',
+                        'sage-dark': '#9BB896',
+                        peach: '#FDE2CF',
+                        'peach-dark': '#F2B892',
+                        cocoa: '#5C4B4B',
+                        'cocoa-light': '#8A7575',
+                    },
+                    boxShadow: {
+                        cozy: '0 6px 20px -4px rgba(92, 75, 75, 0.08)',
+                        'cozy-hover': '0 10px 25px -4px rgba(92, 75, 75, 0.14)',
+                        pill: '0 2px 8px rgba(92, 75, 75, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Bullet journal subtle dotted grid background */
+        body {
+            background-color: #FDF8F5;
+            background-image: radial-gradient(#E5D8D3 1.5px, transparent 1.5px);
+            background-size: 22px 22px;
+            color: #5C4B4B;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Cute washi tape decorative accent for the header card */
+        .washi-tape {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.5deg);
+            width: 84px;
+            height: 22px;
+            background-color: rgba(247, 214, 224, 0.72);
+            border-left: 2px dashed rgba(255, 255, 255, 0.7);
+            border-right: 2px dashed rgba(255, 255, 255, 0.7);
+            box-shadow: 0 2px 4px rgba(92, 75, 75, 0.05);
+            pointer-events: none;
+        }
+
+        /* Smooth tab transitions */
+        .tab-btn {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Gentle card entrance animation */
+        .letter-card {
+            animation: fadeSlideUp 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cute gentle bounce for loading state */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-gentle-bounce {
+            animation: gentleBounce 1.4s ease-in-out infinite;
+        }
+
+        /* Custom soft scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E8D5D0;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-4 sm:py-10">
+
+    <!-- Main Link-in-Bio Container -->
+    <main class="max-w-lg mx-auto">
+
+        <!-- Profile Header Card (100% View-Only) -->
+        <header class="relative bg-white/95 backdrop-blur-sm rounded-[2rem] p-6 sm:p-7 shadow-cozy border border-white text-center mb-6 mt-2">
+            <!-- Washi tape accent on top -->
+            <div class="washi-tape"></div>
+
+            <!-- Live Synced Status Pill -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage/50 text-cocoa text-xs font-bold mb-4">
+                <span>📬</span>
+                <span id="lastUpdatedLabel">Live Mail Log</span>
+            </div>
+
+            <!-- Circular Profile Avatar -->
+            <div class="relative w-24 h-24 mx-auto mb-3">
+                <div class="w-full h-full rounded-full p-1 bg-gradient-to-tr from-blush via-peach to-sage shadow-sm">
+                    <img 
+                        src="https://placehold.co/200x200/FDE2CF/5C4B4B?text=💌" 
+                        onerror="this.onerror=null;this.src='https://placehold.co/200x200/F7D6E0/5C4B4B?text=Mail';"
+                        alt="Profile Avatar" 
+                        class="w-full h-full rounded-full object-cover bg-cream border-2 border-white select-none"
+                    >
+                </div>
+                <span class="absolute bottom-0 right-0 text-xl bg-white rounded-full p-1 shadow-sm border border-blush/40 select-none">🌷</span>
+            </div>
+
+            <!-- Title, Handle & Bio -->
+            <h1 id="profileTitle" class="font-heading text-2xl sm:text-3xl font-semibold text-cocoa tracking-wide">
+                💌 Penpal Mail Tracker
+            </h1>
+            <p id="profileHandle" class="text-xs sm:text-sm font-bold text-blush-dark mt-0.5">
+                @delfina_xoxo
+            </p>
+            <p id="profileBio" class="text-sm sm:text-base text-cocoa-light mt-1.5 max-w-xs mx-auto leading-relaxed">
+                Check your letter's journey here! ✨
+            </p>
+        </header>
+
+        <!-- 3 Status Tabs Navigation -->
+        <nav class="bg-white/90 p-1.5 rounded-full shadow-cozy border border-white flex items-center justify-between gap-1 mb-5" role="tablist">
+            <!-- Tab 1: Sent Out -->
+            <button 
+                onclick="switchTab('sent')" 
+                id="tab-sent"
+                role="tab"
+                class="tab-btn flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-full text-xs sm:text-sm font-heading font-medium text-cocoa-light hover:text-cocoa"
+            >
+                <span>📮 Sent Out</span>
+                <span id="count-sent" class="px-2 py-0.5 text-[11px] rounded-full bg-cream text-cocoa font-body font-bold">0</span>
+            </button>
+
+            <!-- Tab 2: Incoming -->
+            <button 
+                onclick="switchTab('incoming')" 
+                id="tab-incoming"
+                role="tab"
+                class="tab-btn flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-full text-xs sm:text-sm font-heading font-medium text-cocoa-light hover:text-cocoa"
+            >
+                <span>📬 Incoming</span>
+                <span id="count-incoming" class="px-2 py-0.5 text-[11px] rounded-full bg-cream text-cocoa font-body font-bold">0</span>
+            </button>
+
+            <!-- Tab 3: Replying To -->
+            <button 
+                onclick="switchTab('replying')" 
+                id="tab-replying"
+                role="tab"
+                class="tab-btn flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-full text-xs sm:text-sm font-heading font-medium text-cocoa-light hover:text-cocoa"
+            >
+                <span>✍️ Replying To</span>
+                <span id="count-replying" class="px-2 py-0.5 text-[11px] rounded-full bg-cream text-cocoa font-body font-bold">0</span>
+            </button>
+        </nav>
+
+        <!-- Tab Description Banner -->
+        <div id="tabBanner" class="text-center text-xs sm:text-sm font-semibold text-cocoa-light mb-4 px-2">
+            <!-- Dynamically updated via JS -->
+        </div>
+
+        <!-- Live Search Bar -->
+        <div class="relative mb-5">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cocoa-light pointer-events-none">🔍</span>
+            <input 
+                type="text" 
+                id="searchInput" 
+                oninput="renderLetters()"
+                placeholder="Search by name, handle, or note..." 
+                class="w-full pl-11 pr-9 py-3 rounded-full bg-white/95 border border-white shadow-cozy text-sm text-cocoa placeholder-cocoa-light/70 focus:outline-none focus:ring-2 focus:ring-blush transition-all"
+            >
+            <button 
+                id="clearSearchBtn"
+                onclick="clearSearch()"
+                class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-cocoa-light hover:text-cocoa text-sm font-bold"
+                aria-label="Clear search"
+            >
+                ✕
+            </button>
+        </div>
+
+        <!-- Letters List Container -->
+        <section id="lettersContainer" class="space-y-3.5 min-h-[220px]">
+            <!-- Cozy loading state rendered initially -->
+        </section>
+
+        <!-- Cozy Footer with Copy Link & Refresh -->
+        <footer class="mt-10 pt-6 pb-4 text-center space-y-3 border-t border-blush/40">
+            <p class="text-xs sm:text-sm text-cocoa-light font-medium">
+                made with love & lots of washi tape 🎀
+            </p>
+            <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                <button 
+                    onclick="copyBioLink()" 
+                    class="px-4 py-2 rounded-full bg-white border border-blush/60 text-xs font-bold text-cocoa shadow-pill hover:bg-blush/30 active:scale-95 transition-all"
+                >
+                    🔗 Copy Link
+                </button>
+                <button 
+                    onclick="fetchSheetData(true)" 
+                    id="refreshBtn"
+                    class="px-4 py-2 rounded-full bg-white border border-sage-dark/40 text-xs font-bold text-cocoa shadow-pill hover:bg-sage/40 active:scale-95 transition-all"
+                >
+                    🔄 Refresh
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Soft Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div id="toastMsg" class="px-5 py-2.5 rounded-full bg-cocoa text-cream text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2 whitespace-nowrap">
+            🔗 Link copied!
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           CUSTOMIZE YOUR PROFILE & GOOGLE SHEET LINK HERE
+           Visitors CANNOT edit anything on the website.
+           Just edit your Google Sheet from your phone to update statuses!
+           ===================================================================== */
+
+        const PROFILE_TITLE  = "💌 Penpal Mail Tracker";
+        const PROFILE_HANDLE = "@delfina_xoxo";
+        const PROFILE_BIO    = "Check your letter's journey here! ✨";
+
+        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxW0t7zLm6y1YsGbOIols5mG4zBucScExcFd1rFn3mhvJ7J3byv_x4Fz9Ae5J4DMN82oSV341oD0Fe/pub?output=csv";
+
+        /* =====================================================================
+           App State & Tab Metadata
+           ===================================================================== */
+
+        let letters = [];
+        let activeTab = 'sent';
+        let isLoading = true;
+        let loadError = null;
+
+        const TAB_META = {
+            sent: {
+                label: 'Sent Out',
+                banner: '📮 Letters I’ve mailed out and am waiting for a reply.',
+                activeClasses: 'bg-blush text-cocoa shadow-sm',
+                badgeBg: 'bg-blush/50 text-cocoa',
+                emptyEmoji: '📭',
+                emptyText: 'No outgoing letters right now.'
+            },
+            incoming: {
+                label: 'Incoming',
+                banner: '📬 Happy mail currently traveling to my mailbox!',
+                activeClasses: 'bg-sage text-cocoa shadow-sm',
+                badgeBg: 'bg-sage/60 text-cocoa',
+                emptyEmoji: '🕊️',
+                emptyText: 'No incoming letters listed yet.'
+            },
+            replying: {
+                label: 'Replying To',
+                banner: '✍️ Letters on my desk that I’m currently writing back to.',
+                activeClasses: 'bg-peach text-cocoa shadow-sm',
+                badgeBg: 'bg-peach/70 text-cocoa',
+                emptyEmoji: '🍵',
+                emptyText: 'All caught up on replies for now!'
+            }
+        };
+
+        // Load customizable profile header text
+        function renderProfile() {
+            document.getElementById('profileTitle').textContent = PROFILE_TITLE;
+            document.getElementById('profileHandle').textContent = PROFILE_HANDLE;
+            document.getElementById('profileBio').textContent = PROFILE_BIO;
+        }
+
+        /* =====================================================================
+           RFC-4180 Compliant CSV Parser
+           Handles quoted fields, escaped quotes (""), commas inside notes,
+           and CRLF / LF line endings cleanly.
+           ===================================================================== */
+        function parseCSV(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentField = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < csvText.length; i++) {
+                const char = csvText[i];
+                const nextChar = csvText[i + 1];
+
+                if (inQuotes) {
+                    if (char === '"') {
+                        if (nextChar === '"') {
+                            // Escaped double quote inside quoted field
+                            currentField += '"';
+                            i++;
+                        } else {
+                            // Closing quote
+                            inQuotes = false;
+                        }
+                    } else {
+                        currentField += char;
+                    }
+                } else {
+                    if (char === '"') {
+                        inQuotes = true;
+                    } else if (char === ',') {
+                        currentRow.push(currentField);
+                        currentField = '';
+                    } else if (char === '\r' && nextChar === '\n') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                        i++;
+                    } else if (char === '\n' || char === '\r') {
+                        currentRow.push(currentField);
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                    } else {
+                        currentField += char;
+                    }
+                }
+            }
+
+            // Push final field/row if file didn't end with a newline
+            if (currentField.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentField);
+                rows.push(currentRow);
+            }
+
+            return rows;
+        }
+
+        // Map free-form Status cell text to one of the 3 tabs
+        function mapStatusToTab(statusText) {
+            const s = (statusText || '').toLowerCase();
+            if (s.includes('sent')) return 'sent';
+            if (s.includes('incoming') || s.includes('waiting')) return 'incoming';
+            if (s.includes('reply')) return 'replying';
+            return null;
+        }
+
+        // Convert parsed CSV rows into structured letter objects
+        function rowsToLetters(rows) {
+            if (!rows || rows.length < 2) return [];
+
+            // Case-insensitive header lookup
+            const headers = rows[0].map(h => h.trim().toLowerCase());
+            const idxName   = headers.indexOf('name');
+            const idxHandle = headers.indexOf('handle');
+            const idxStatus = headers.indexOf('status');
+            const idxDate   = headers.indexOf('date');
+            const idxNote   = headers.indexOf('note');
+
+            const parsed = [];
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                // Ignore completely empty rows
+                if (!row || row.every(cell => !cell || cell.trim() === '')) continue;
+
+                const name   = idxName   !== -1 ? (row[idxName]   || '').trim() : '';
+                const handle = idxHandle !== -1 ? (row[idxHandle] || '').trim() : '';
+                const status = idxStatus !== -1 ? (row[idxStatus] || '').trim() : '';
+                const date   = idxDate   !== -1 ? (row[idxDate]   || '').trim() : '';
+                const note   = idxNote   !== -1 ? (row[idxNote]   || '').trim() : '';
+
+                // Skip rows without any identifying info
+                if (!name && !handle) continue;
+
+                const tab = mapStatusToTab(status);
+                if (!tab) continue;
+
+                parsed.push({ tab, name, handle, status, date, note });
+            }
+
+            return parsed;
+        }
+
+        // Fetch live CSV from Google Sheets with cache-busting timestamp
+        async function fetchSheetData(isManualRefresh = false) {
+            isLoading = true;
+            loadError = null;
+            renderLetters();
+
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (refreshBtn) {
+                refreshBtn.disabled = true;
+                refreshBtn.textContent = '⏳ Refreshing...';
+            }
+
+            try {
+                const separator = SHEET_CSV_URL.includes('?') ? '&' : '?';
+                const bustUrl = `${SHEET_CSV_URL}${separator}t=${Date.now()}`;
+
+                const response = await fetch(bustUrl, { cache: 'no-store' });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const csvText = await response.text();
+                const rows = parseCSV(csvText);
+                letters = rowsToLetters(rows);
+
+                // Update "last checked" badge in header
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                document.getElementById('lastUpdatedLabel').textContent = `Synced ${timeStr}`;
+
+                if (isManualRefresh) {
+                    showToast('Mailbox refreshed! 💌');
+                }
+            } catch (err) {
+                console.error('Failed to load Google Sheet CSV:', err);
+                loadError = "Oops! Couldn't peek inside the mailbox right now. Please try again in a moment.";
+            } finally {
+                isLoading = false;
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.textContent = '🔄 Refresh';
+                }
+                renderLetters();
+            }
+        }
+
+        // Switch between the 3 status tabs
+        function switchTab(tabKey) {
+            activeTab = tabKey;
+            renderLetters();
+        }
+
+        // Update tab styles and live item count badges
+        function updateTabStyles() {
+            const counts = { sent: 0, incoming: 0, replying: 0 };
+            letters.forEach(item => {
+                if (counts[item.tab] !== undefined) counts[item.tab]++;
+            });
+
+            ['sent', 'incoming', 'replying'].forEach(key => {
+                const tabEl = document.getElementById(`tab-${key}`);
+                const countEl = document.getElementById(`count-${key}`);
+                countEl.textContent = counts[key];
+
+                tabEl.className = 'tab-btn flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-full text-xs sm:text-sm font-heading font-medium';
+
+                if (key === activeTab) {
+                    tabEl.classList.add(...TAB_META[key].activeClasses.split(' '));
+                    tabEl.setAttribute('aria-selected', 'true');
+                    countEl.className = 'px-2 py-0.5 text-[11px] rounded-full bg-white/80 text-cocoa font-body font-bold';
+                } else {
+                    tabEl.classList.add('text-cocoa-light', 'hover:text-cocoa', 'hover:bg-cream');
+                    tabEl.setAttribute('aria-selected', 'false');
+                    countEl.className = 'px-2 py-0.5 text-[11px] rounded-full bg-cream text-cocoa-light font-body font-bold';
+                }
+            });
+
+            document.getElementById('tabBanner').textContent = TAB_META[activeTab].banner;
+        }
+
+        // Clear the search input
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderLetters();
+        }
+
+        // Escape HTML safely to prevent XSS
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Render loading, error, empty, or letter card list
+        function renderLetters() {
+            const container = document.getElementById('lettersContainer');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            clearBtn.classList.toggle('hidden', !query);
+            updateTabStyles();
+
+            // Cozy loading state
+            if (isLoading) {
+                container.innerHTML = `
+                    <div class="bg-white/90 rounded-[1.75rem] p-10 text-center shadow-cozy border border-white">
+                        <div class="text-4xl mb-3 animate-gentle-bounce inline-block">💌</div>
+                        <p class="font-heading text-lg text-cocoa font-medium">Checking the mailbox... ✨</p>
+                        <p class="text-xs text-cocoa-light mt-1">Fetching the latest letter updates</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Friendly error state with Try Again button
+            if (loadError) {
+                container.innerHTML = `
+                    <div class="bg-white/90 rounded-[1.75rem] p-8 text-center shadow-cozy border border-dashed border-blush-dark/50">
+                        <div class="text-4xl mb-2">🌧️</div>
+                        <p class="font-heading text-base text-cocoa font-medium mb-1">${escapeHtml(loadError)}</p>
+                        <button 
+                            onclick="fetchSheetData(false)" 
+                            class="mt-3 px-5 py-2 rounded-full bg-blush/70 hover:bg-blush text-xs font-bold text-cocoa shadow-pill active:scale-95 transition-all"
+                        >
+                            Try Again
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Filter by active tab & search query (name, handle, or note)
+            const filtered = letters.filter(item => {
+                if (item.tab !== activeTab) return false;
+                if (!query) return true;
+                return (
+                    (item.name || '').toLowerCase().includes(query) ||
+                    (item.handle || '').toLowerCase().includes(query) ||
+                    (item.note || '').toLowerCase().includes(query)
+                );
+            });
+
+            // Empty state
+            if (filtered.length === 0) {
+                const meta = TAB_META[activeTab];
+                container.innerHTML = `
+                    <div class="bg-white/80 rounded-3xl p-8 text-center border border-dashed border-blush-dark/40">
+                        <div class="text-4xl mb-2">${query ? '🔍' : meta.emptyEmoji}</div>
+                        <p class="font-heading text-base text-cocoa font-medium">
+                            ${query ? 'No penpal found matching "' + escapeHtml(query) + '"' : meta.emptyText}
+                        </p>
+                        ${query ? `<button onclick="clearSearch()" class="mt-3 text-xs font-bold px-4 py-1.5 rounded-full bg-blush/50 text-cocoa">Clear search</button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            const badgeClass = TAB_META[activeTab].badgeBg;
+
+            container.innerHTML = filtered.map((item, idx) => `
+                <article 
+                    class="letter-card bg-white/95 rounded-[1.5rem] p-4 sm:p-5 shadow-cozy hover:shadow-cozy-hover border border-white transition-shadow"
+                    style="animation-delay: ${idx * 40}ms"
+                >
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <h3 class="font-heading text-lg font-semibold text-cocoa truncate">
+                                    ${escapeHtml(item.name || item.handle)}
+                                </h3>
+                                ${item.handle && item.name ? `<span class="text-xs font-semibold text-cocoa-light bg-cream px-2.5 py-0.5 rounded-full">${escapeHtml(item.handle)}</span>` : ''}
+                            </div>
+                            ${item.date ? `<p class="text-xs font-semibold text-cocoa-light mt-1">📅 ${escapeHtml(item.date)}</p>` : ''}
+                        </div>
+                        ${item.status ? `<span class="flex-shrink-0 text-xs font-bold px-3 py-1 rounded-full ${badgeClass}">${escapeHtml(item.status)}</span>` : ''}
+                    </div>
+
+                    ${item.note ? `
+                        <div class="mt-3 pt-2.5 border-t border-cream flex items-start gap-1.5 text-sm text-cocoa/90">
+                            <span class="text-xs mt-0.5">✨</span>
+                            <p class="leading-snug">${escapeHtml(item.note)}</p>
+                        </div>
+                    ` : ''}
+                </article>
+            `).join('');
+        }
+
+        // Copy link helper (using execCommand for iFrame compatibility)
+        function copyBioLink() {
+            const url = window.location.href.split('?')[0];
+            const tempInput = document.createElement('textarea');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link copied! Paste it in your bio 🔗');
+            } catch (err) {
+                showToast('Could not copy link 😅');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Soft toast notification helper
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMsg');
+            msg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2400);
+        }
+
+        // Initialize page & fetch live data from Google Sheets
+        renderProfile();
+        fetchSheetData(false);
+    </script>
+</body>
+</html>
